@@ -15,17 +15,87 @@ from app.models.graph.interrupts import (
 from app.tools.base import BaseTool
 
 
-def validate_read_only(sql: str) -> bool:
+_WRITE_OR_ADMIN_NODES = tuple(
+    node
+    for node in (
+        getattr(sqlglot.exp, name, None)
+        for name in (
+            "Insert",
+            "Update",
+            "Delete",
+            "Drop",
+            "Alter",
+            "Create",
+            "Command",
+            "Merge",
+            "Copy",
+            "Attach",
+            "Detach",
+            "Pragma",
+            "Use",
+            "Transaction",
+            "Commit",
+            "Rollback",
+            "TruncateTable",
+            "Set",
+        )
+    )
+    if node is not None
+)
+
+_BLOCKED_SQL_FUNCTIONS = {
+    "read_csv",
+    "read_csv_auto",
+    "read_parquet",
+    "read_json",
+    "read_json_auto",
+    "read_text",
+    "read_blob",
+    "glob",
+    "pg_read_file",
+    "pg_read_binary_file",
+    "pg_ls_dir",
+    "lo_import",
+    "lo_export",
+    "dblink",
+    "dblink_exec",
+}
+
+
+def inspect_read_only_sql(sql: str) -> tuple[bool, str | None]:
+    """Validate single-statement read-only SQL via full AST traversal."""
+    if not sql or not sql.strip():
+        return False, "Empty SQL statement"
     try:
-        statements = sqlglot.parse(sql)
-        for stmt in statements:
-            if stmt is None:
-                continue
-            if not isinstance(stmt, sqlglot.exp.Select):
-                return False
-        return True
-    except sqlglot.errors.ParseError:
-        return False
+        statements = [s for s in sqlglot.parse(sql) if s is not None]
+    except sqlglot.errors.ParseError as exc:
+        return False, f"SQL parse error: {exc}"
+
+    if len(statements) != 1:
+        return False, "Only a single read-only SQL statement is permitted"
+
+    stmt = statements[0]
+    if not isinstance(stmt, sqlglot.exp.Query):
+        return False, f"Disallowed top-level statement type: {type(stmt).__name__}"
+
+    for node in stmt.walk():
+        if _WRITE_OR_ADMIN_NODES and isinstance(node, _WRITE_OR_ADMIN_NODES):
+            return False, f"Disallowed nested SQL operation: {type(node).__name__}"
+        if isinstance(node, sqlglot.exp.Anonymous):
+            fn_name = (node.name or "").lower()
+        elif isinstance(node, sqlglot.exp.Func):
+            fn_name = (node.sql_name() or "").lower()
+        else:
+            fn_name = ""
+        if fn_name in _BLOCKED_SQL_FUNCTIONS:
+            return False, f"Disallowed file/system function: {fn_name}"
+
+    return True, None
+
+
+def validate_read_only(sql: str) -> bool:
+    ok, _ = inspect_read_only_sql(sql)
+    return ok
 
 
 class QueryExecutorInput(BaseModel):

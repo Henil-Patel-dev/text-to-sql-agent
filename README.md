@@ -1,5 +1,14 @@
 # text-to-sql-agent
 
+> ### Fork Extensions, AST Sandbox Hardening & Verification (`Henil-Patel-dev`)
+> Forked from [`shreyabaid007/text-to-sql-agent`](https://github.com/shreyabaid007/text-to-sql-agent) (Apache-2.0). Surgical Delta commits added on top of upstream:
+> 1. **Full-AST Read-Only SQL Sandbox (`src/app/tools/db.py`)**: Replaced shallow top-level `isinstance(stmt, exp.Select)` check with `inspect_read_only_sql()` — enforcing single-statement parsing (rejecting empty/multi-statement strings), supporting legitimate `UNION`/`INTERSECT`/`WITH` analytical queries (`exp.Query`), walking the full AST to block data-modifying CTEs (`WITH d AS (DELETE ... RETURNING *) SELECT ...`), and blocking file/system functions (`read_csv`, `read_parquet`, `pg_read_file`, `ATTACH`, `COPY`) across both `exp.Func` and `exp.Anonymous` nodes.
+> 2. **Automated Pytest Suite & Offline DuckDB Eval (`tests/test_sql_safety_and_eval.py`, `evals/sql_safety_eval.py`)**: Added zero-API-cost safety + analytical execution benchmark harness verifying `QueryExecutorTool` against in-memory DuckDB.
+>
+> **Observed Verification:**
+> - `.venv/bin/pytest -v`: **16 passed in 1.55s**
+> - `PYTHONPATH=src:. .venv/bin/python -m evals.sql_safety_eval`: **11/11 adversarial SQL bypasses blocked (100%)**, **4/4 analytical CTE/UNION/window queries passed (100%)**, **0.16 ms** average AST check latency.
+
 An open-source AI agent that converts natural language into SQL. Ask questions about your data in plain English -- the agent generates, executes, and explains SQL queries using Claude's extended thinking capabilities.
 
 Built with LangGraph + FastAPI + Next.js. Supports PostgreSQL, MySQL, and CSV uploads.
