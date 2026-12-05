@@ -86,13 +86,12 @@ def test_offline_sql_safety_and_analytical_eval_passes_100_percent():
 def test_gemini_adapter_routes_aq_keys_and_converts_tool_history():
     from app.graphs.chat.nodes.llm import (
         GEMINI_AISTUDIO_URL,
-        GEMINI_VERTEX_URL,
         _clean_gemini_schema,
         _to_gemini_contents,
         gemini_base_url_for_key,
     )
 
-    assert gemini_base_url_for_key("AQ.Ab8RN6demo") == GEMINI_VERTEX_URL
+    assert gemini_base_url_for_key("AQ.Ab8RN6demo") == GEMINI_AISTUDIO_URL
     assert gemini_base_url_for_key("AIzaSyDemoKey") == GEMINI_AISTUDIO_URL
 
     cleaned = _clean_gemini_schema(

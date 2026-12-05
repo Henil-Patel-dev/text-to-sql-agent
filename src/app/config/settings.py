@@ -24,7 +24,7 @@ class Settings(BaseSettings):
     llm_provider: Literal["auto", "anthropic", "gemini"] = "auto"
     anthropic_api_key: str = ""
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
     demo_api_key: str = ""
 
     model_config = SettingsConfigDict(
