@@ -8,9 +8,13 @@ import ChatWindow from "@/components/ChatWindow";
 export default function Home() {
   const [apiKey, setApiKey] = useState(() => {
     if (typeof window !== "undefined") {
-      return localStorage.getItem("sql-agent-api-key") || "";
+      return (
+        localStorage.getItem("sql-agent-api-key") ||
+        process.env.NEXT_PUBLIC_DEMO_API_KEY ||
+        ""
+      );
     }
-    return "";
+    return process.env.NEXT_PUBLIC_DEMO_API_KEY || "";
   });
   const [dataSource, setDataSource] = useState<DataSource | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -26,8 +30,11 @@ export default function Home() {
     <div className="flex h-full">
       {/* Mobile sidebar toggle */}
       <button
+        type="button"
         onClick={() => setSidebarOpen(!sidebarOpen)}
-        className="fixed top-3 left-3 z-50 md:hidden rounded-lg bg-card border border-border p-2 text-muted hover:text-foreground transition-colors"
+        aria-label={sidebarOpen ? "Close workspace sidebar" : "Open workspace sidebar"}
+        aria-expanded={sidebarOpen}
+        className="fixed top-3 left-3 z-50 md:hidden rounded-lg bg-card border border-border p-2 text-muted hover:text-foreground transition-colors duration-150"
       >
         <svg
           className="w-5 h-5"
@@ -51,9 +58,14 @@ export default function Home() {
         } fixed md:static inset-y-0 left-0 z-40 w-80 border-r border-border bg-card flex flex-col transition-transform md:translate-x-0`}
       >
         <div className="p-4 border-b border-border">
-          <h1 className="text-lg font-semibold tracking-tight">SQL Agent</h1>
+          <p className="font-mono text-[10px] uppercase tracking-widest text-accent">
+            AST-Sandboxed BI
+          </p>
+          <h1 className="text-base font-semibold tracking-tight mt-0.5">
+            Text-to-SQL Analytics
+          </h1>
           <p className="text-xs text-muted mt-0.5">
-            Ask questions about your data
+            Read-only SQL over DuckDB &amp; Postgres
           </p>
         </div>
         <div className="flex-1 overflow-y-auto">

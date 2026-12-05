@@ -1,18 +1,79 @@
 import json
+import uuid
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from typing import Any, AsyncIterator
 
+import httpx
 from anthropic import AsyncAnthropic
 from langchain_core.runnables.config import RunnableConfig
 from langgraph.types import StreamWriter
 from loguru import logger
 from pydantic.json_schema import JsonSchemaValue
 
+from app.config import get_settings
 from app.graphs import Node
 from app.utils import PromptStore
 
 from ..state import ChatGraphState
+
+GEMINI_AISTUDIO_URL = "https://generativelanguage.googleapis.com/v1beta"
+GEMINI_VERTEX_URL = "https://aiplatform.googleapis.com/v1/publishers/google"
+
+
+def gemini_base_url_for_key(api_key: str) -> str:
+    """Route AQ. Vertex Express keys to aiplatform.googleapis.com and AIza keys to AI Studio."""
+    return GEMINI_VERTEX_URL if api_key.startswith("AQ.") else GEMINI_AISTUDIO_URL
+
+
+def _clean_gemini_schema(node: Any) -> Any:
+    if isinstance(node, list):
+        return [_clean_gemini_schema(item) for item in node]
+    if not isinstance(node, dict):
+        return node
+    cleaned: dict[str, Any] = {}
+    if "anyOf" in node and isinstance(node["anyOf"], list):
+        non_null = [opt for opt in node["anyOf"] if opt.get("type") != "null"]
+        if non_null:
+            merged = dict(non_null[0])
+            if len(non_null) < len(node["anyOf"]):
+                merged["nullable"] = True
+            return _clean_gemini_schema(merged)
+    for k, v in node.items():
+        if k in ("additionalProperties", "title", "$schema"):
+            continue
+        cleaned[k] = _clean_gemini_schema(v)
+    return cleaned
+
+
+def _to_gemini_contents(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    contents: list[dict[str, Any]] = []
+    tool_names: dict[str, str] = {}
+    for msg in messages:
+        role = "model" if msg.get("role") == "assistant" else "user"
+        raw = msg.get("content", "")
+        if isinstance(raw, str):
+            contents.append({"role": role, "parts": [{"text": raw}]})
+            continue
+        parts: list[dict[str, Any]] = []
+        for block in raw:
+            btype = block.get("type")
+            if btype == "text" and block.get("text"):
+                parts.append({"text": block["text"]})
+            elif btype == "tool_use":
+                tid = block.get("id", "")
+                name = block.get("name", "")
+                if tid and name:
+                    tool_names[tid] = name
+                parts.append({"functionCall": {"name": name, "args": block.get("input") or {}}})
+            elif btype == "tool_result":
+                name = tool_names.get(block.get("tool_use_id", ""), "execute_query")
+                parts.append(
+                    {"functionResponse": {"name": name, "response": {"result": str(block.get("content", ""))}}}
+                )
+        if parts:
+            contents.append({"role": role, "parts": parts})
+    return contents
 
 
 def _get_block_display_type(content_block: Any) -> str:
@@ -57,6 +118,97 @@ class LLM(Node[ChatGraphState]):
         self.prompt_store = prompt_store
         self.tool_schemas = list(tool_schemas.values())
         self.tool_schemas[-1]["cache_control"] = {"type": "ephemeral"}
+
+    def _use_gemini(self) -> bool:
+        settings = get_settings()
+        if settings.llm_provider == "gemini":
+            return True
+        if settings.llm_provider == "anthropic":
+            return False
+        return bool(settings.gemini_api_key and not settings.anthropic_api_key)
+
+    async def _execute_gemini(
+        self,
+        node_config: dict[str, Any],
+        state: ChatGraphState,
+        writer: StreamWriter,
+    ) -> ChatGraphState:
+        settings = get_settings()
+        api_key = settings.gemini_api_key
+        if not api_key:
+            raise RuntimeError("GEMINI_API_KEY is not set")
+
+        mode = node_config.get("mode", "generate")
+        tables = node_config.get("tables", "")
+        rendered_prompt = self.prompt_store.get_prompt("system.jinja2").render(
+            tables=tables, mode=mode
+        )
+        system_text = (
+            f"<current_date> {datetime.now(timezone.utc).date()} </current_date>\n"
+            f"{rendered_prompt}"
+        )
+        declarations = [
+            {
+                "name": schema["name"],
+                "description": schema.get("description", ""),
+                "parameters": _clean_gemini_schema(schema.get("input_schema", {})),
+            }
+            for schema in self.tool_schemas
+        ]
+        body: dict[str, Any] = {
+            "systemInstruction": {"parts": [{"text": system_text}]},
+            "contents": _to_gemini_contents(state.messages),
+            "tools": [{"functionDeclarations": declarations}],
+        }
+
+        async with httpx.AsyncClient(
+            base_url=gemini_base_url_for_key(api_key), timeout=120
+        ) as client:
+            resp = await client.post(
+                f"/models/{settings.gemini_model}:generateContent",
+                headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
+                json=body,
+            )
+            resp.raise_for_status()
+            payload = resp.json()
+
+        candidates = payload.get("candidates") or []
+        if not candidates:
+            raise RuntimeError("Gemini returned no candidates")
+
+        parts = (candidates[0].get("content") or {}).get("parts") or []
+        content: list[dict[str, Any]] = []
+        stop_reason = "end_turn"
+
+        for part in parts:
+            if "text" in part and part["text"]:
+                text = part["text"]
+                writer({"block-start": "text"})
+                writer({"text": text})
+                writer({"block-end": "text"})
+                content.append({"type": "text", "text": text})
+            elif "functionCall" in part:
+                fc = part["functionCall"]
+                args = fc.get("args") or {}
+                call_id = f"call_{uuid.uuid4().hex[:12]}"
+                writer({"block-start": "tool-input"})
+                writer({"tool-input": json.dumps(args)})
+                writer({"block-end": "tool-input"})
+                content.append(
+                    {
+                        "type": "tool_use",
+                        "id": call_id,
+                        "name": fc["name"],
+                        "input": args,
+                    }
+                )
+                stop_reason = "tool_use"
+
+        return ChatGraphState(
+            messages=[{"role": "assistant", "content": content}],
+            stop_reason=stop_reason,
+            interrupt_policy=state.interrupt_policy,
+        )
 
     def _validate_config(
         self, config: RunnableConfig
@@ -236,6 +388,13 @@ class LLM(Node[ChatGraphState]):
             Exception: If both primary and fallback models fail.
         """
         node_config = self._validate_config(config=config)
+
+        if self._use_gemini():
+            return await self._execute_gemini(
+                node_config=node_config,
+                state=state,
+                writer=writer,
+            )
 
         try:
             return await self._execute_with_model(

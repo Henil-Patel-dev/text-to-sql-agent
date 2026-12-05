@@ -62,7 +62,7 @@ async def test_query_executor_tool_executes_safe_select_and_rejects_cte_mutation
         state,
     )
     safe_payload = json.loads(safe_raw)
-    assert safe_payload["results"][0]["name"] == "Acme"
+    assert safe_payload["results"][0]["name"] == "Northwind Logistics"
     assert safe_payload["results"][0]["total"] == 2000.0
 
     blocked_raw = await tool(
@@ -81,3 +81,33 @@ def test_offline_sql_safety_and_analytical_eval_passes_100_percent():
     assert failures == []
     assert summary.adversarial_block_rate == 1.0
     assert summary.analytical_pass_rate == 1.0
+
+
+def test_gemini_adapter_routes_aq_keys_and_converts_tool_history():
+    from app.graphs.chat.nodes.llm import (
+        GEMINI_AISTUDIO_URL,
+        GEMINI_VERTEX_URL,
+        _clean_gemini_schema,
+        _to_gemini_contents,
+        gemini_base_url_for_key,
+    )
+
+    assert gemini_base_url_for_key("AQ.Ab8RN6demo") == GEMINI_VERTEX_URL
+    assert gemini_base_url_for_key("AIzaSyDemoKey") == GEMINI_AISTUDIO_URL
+
+    cleaned = _clean_gemini_schema(
+        {"type": "object", "additionalProperties": False, "properties": {"reason": {"anyOf": [{"type": "string"}, {"type": "null"}]}}}
+    )
+    assert "additionalProperties" not in cleaned
+    assert cleaned["properties"]["reason"] == {"type": "string", "nullable": True}
+
+    contents = _to_gemini_contents(
+        [
+            {"role": "user", "content": "top spend"},
+            {"role": "assistant", "content": [{"type": "tool_use", "id": "c1", "name": "execute_query", "input": {"query": "SELECT 1"}}]},
+            {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "c1", "content": "[1]"}]},
+        ]
+    )
+    assert contents[1]["role"] == "model"
+    assert contents[1]["parts"][0]["functionCall"]["name"] == "execute_query"
+    assert contents[2]["parts"][0]["functionResponse"]["name"] == "execute_query"

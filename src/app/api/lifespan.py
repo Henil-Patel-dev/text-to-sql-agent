@@ -1,3 +1,5 @@
+import hashlib
+import json
 from contextlib import asynccontextmanager
 from typing import AsyncIterator, TypedDict
 
@@ -112,6 +114,16 @@ async def lifespan(
     )
 
     await _initialize_tables(db_pool, query_store)
+
+    if settings.demo_api_key:
+        key_hash = hashlib.sha256(settings.demo_api_key.encode()).hexdigest()
+        async with db_pool.connection() as conn:
+            async with conn.transaction():
+                await conn.execute(
+                    "INSERT INTO api_keys (key_hash, key_prefix, name) "
+                    "VALUES (%s, %s, %s) ON CONFLICT (key_hash) DO NOTHING",
+                    (key_hash, settings.demo_api_key[:8], "public-demo"),
+                )
 
     checkpointer = AsyncPostgresSaver(
         conn=db_pool

@@ -1,4 +1,4 @@
-# text-to-sql-agent
+# Text-to-SQL Analytics Agent
 
 > ### Fork Extensions, AST Sandbox Hardening & Verification (`Henil-Patel-dev`)
 > Forked from [`shreyabaid007/text-to-sql-agent`](https://github.com/shreyabaid007/text-to-sql-agent) (Apache-2.0). Surgical Delta commits added on top of upstream:
@@ -17,9 +17,7 @@ Built with LangGraph + FastAPI + Next.js. Supports PostgreSQL, MySQL, and CSV up
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.116-009688?logo=fastapi&logoColor=white)
 ![Next.js](https://img.shields.io/badge/Next.js-15-000000?logo=next.js&logoColor=white)
 ![LangGraph](https://img.shields.io/badge/LangGraph-0.5-1C3C3C?logo=langchain&logoColor=white)
-![License](https://img.shields.io/badge/license-MIT-green)
-
-**[Live Demo](https://text-to-sql-frontend.vercel.app/)**
+![License](https://img.shields.io/badge/license-Apache--2.0-green)
 
 ---
 
@@ -144,7 +142,7 @@ This project is a practical reference for building production-grade AI agents. B
 ### 1. Clone the repo
 
 ```bash
-git clone https://github.com/shreyabaid007/text-to-sql-agent.git
+git clone https://github.com/Henil-Patel-dev/text-to-sql-agent.git
 cd text-to-sql-agent
 ```
 

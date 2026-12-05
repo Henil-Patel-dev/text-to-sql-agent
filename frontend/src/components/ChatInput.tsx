@@ -34,20 +34,26 @@ export default function ChatInput({ onSend, disabled, streaming, onStop }: Props
 
   return (
     <div className="border-t border-border bg-card p-4">
-      <div className="flex gap-1 mb-2">
-        <button className={modeBtnCls("generate")} onClick={() => setMode("generate")}>
-          Generate
-        </button>
-        <button className={modeBtnCls("explain")} onClick={() => setMode("explain")}>
-          Explain
-        </button>
-        <button className={modeBtnCls("optimize")} onClick={() => setMode("optimize")}>
-          Optimize
-        </button>
+      <div className="flex items-center justify-between gap-2 mb-2">
+        <div className="flex gap-1" role="group" aria-label="Query mode">
+          <button type="button" className={modeBtnCls("generate")} onClick={() => setMode("generate")}>
+            Generate
+          </button>
+          <button type="button" className={modeBtnCls("explain")} onClick={() => setMode("explain")}>
+            Explain
+          </button>
+          <button type="button" className={modeBtnCls("optimize")} onClick={() => setMode("optimize")}>
+            Optimize
+          </button>
+        </div>
+        <label htmlFor="sql-prompt-input" className="font-mono text-[11px] text-muted">
+          Enter to run · Shift+Enter newline
+        </label>
       </div>
 
       <div className="flex gap-2 items-end">
         <textarea
+          id="sql-prompt-input"
           ref={textareaRef}
           value={text}
           onChange={(e) => {
@@ -70,21 +76,23 @@ export default function ChatInput({ onSend, disabled, streaming, onStop }: Props
           }
           disabled={disabled && !streaming}
           rows={1}
-          className="flex-1 resize-none px-3 py-2 rounded-lg bg-background border border-border text-sm placeholder:text-zinc-600 focus:outline-none focus:border-accent disabled:opacity-50"
+          className="flex-1 resize-none px-3 py-2 rounded-lg bg-background border border-border text-sm placeholder:text-zinc-500 transition-colors duration-150 focus:outline-none focus:border-accent disabled:opacity-50"
         />
 
         {streaming ? (
           <button
+            type="button"
             onClick={onStop}
-            className="shrink-0 px-4 py-2 rounded-lg bg-red-500/20 text-red-400 text-sm font-medium hover:bg-red-500/30 transition-colors"
+            className="shrink-0 px-4 py-2 rounded-lg bg-red-500/20 text-red-400 text-sm font-medium transition-all duration-150 hover:bg-red-500/30 active:scale-[0.98]"
           >
             Stop
           </button>
         ) : (
           <button
+            type="button"
             onClick={handleSubmit}
             disabled={disabled || !text.trim()}
-            className="shrink-0 px-4 py-2 rounded-lg bg-accent text-white text-sm font-medium hover:bg-accent/90 disabled:opacity-30 transition-colors"
+            className="shrink-0 px-4 py-2 rounded-lg bg-accent text-white text-sm font-medium transition-all duration-150 hover:bg-accent/90 active:scale-[0.98] disabled:opacity-30"
           >
             Send
           </button>

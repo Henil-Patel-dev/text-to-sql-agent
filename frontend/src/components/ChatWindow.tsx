@@ -210,19 +210,27 @@ export default function ChatWindow({ apiKey, dataSource }: Props) {
           <MessageBubble key={msg.id} message={msg} />
         ))}
         {streaming && (
-          <div className="flex items-center gap-2 text-xs text-muted">
-            <span className="inline-flex gap-1">
-              <span className="w-1.5 h-1.5 bg-accent rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
-              <span className="w-1.5 h-1.5 bg-accent rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
-              <span className="w-1.5 h-1.5 bg-accent rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
-            </span>
+          <div className="max-w-md space-y-2 rounded-lg border border-border bg-card/70 p-3" aria-busy="true">
+            <div className="h-3 w-32 animate-pulse rounded bg-zinc-800" />
+            <div className="h-3 w-full animate-pulse rounded bg-zinc-800/80" />
+            <div className="h-3 w-4/5 animate-pulse rounded bg-zinc-800/60" />
           </div>
         )}
       </div>
 
       {error && (
-        <div className="mx-4 mb-2 px-3 py-2 rounded-lg bg-red-500/10 border border-red-500/20 text-sm text-red-400">
-          {error}
+        <div
+          role="alert"
+          className="mx-4 mb-2 flex items-center justify-between gap-3 px-3 py-2 rounded-lg bg-red-500/10 border border-red-500/25 text-sm text-red-300"
+        >
+          <span>{error}</span>
+          <button
+            type="button"
+            onClick={() => setError("")}
+            className="text-xs text-red-200 hover:underline shrink-0"
+          >
+            Dismiss
+          </button>
         </div>
       )}
 

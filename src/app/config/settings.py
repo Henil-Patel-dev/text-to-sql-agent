@@ -21,6 +21,11 @@ class Settings(BaseSettings):
         "development", "production"
     ] = "development"
     cors_origins: str = "*"
+    llm_provider: Literal["auto", "anthropic", "gemini"] = "auto"
+    anthropic_api_key: str = ""
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-2.5-flash"
+    demo_api_key: str = ""
 
     model_config = SettingsConfigDict(
         env_file=".env",

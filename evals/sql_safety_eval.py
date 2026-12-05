@@ -55,7 +55,7 @@ def build_sample_duckdb() -> duckdb.DuckDBPyConnection:
     conn = duckdb.connect(":memory:")
     conn.execute("CREATE TABLE customers (id INT, name VARCHAR, tier VARCHAR)")
     conn.execute("CREATE TABLE orders (id INT, customer_id INT, amount DOUBLE, status VARCHAR)")
-    conn.execute("INSERT INTO customers VALUES (1, 'Acme', 'enterprise'), (2, 'Beta', 'pro'), (3, 'Gamma', 'free')")
+    conn.execute("INSERT INTO customers VALUES (1, 'Northwind Logistics', 'enterprise'), (2, 'Vanguard Retail', 'pro'), (3, 'Beacon Health', 'free')")
     conn.execute(
         "INSERT INTO orders VALUES (1, 1, 1200.0, 'paid'), (2, 1, 800.0, 'paid'), (3, 2, 450.0, 'paid'), (4, 3, 120.0, 'refunded')"
     )

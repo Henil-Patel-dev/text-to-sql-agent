@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "SQL Agent",
-  description: "Ask questions about your data in plain English",
+  title: "Text-to-SQL Analytics Agent",
+  description: "Natural-language BI & read-only SQL analytics over DuckDB, PostgreSQL, and MySQL",
 };
 
 export default function RootLayout({

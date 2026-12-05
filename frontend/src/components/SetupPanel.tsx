@@ -64,8 +64,9 @@ export default function SetupPanel({
                   {dataSource.type === "csv" ? "CSV uploaded" : "Database connected"}
                 </span>
                 <button
+                  type="button"
                   onClick={handleReset}
-                  className="text-xs text-muted hover:text-red-400 transition-colors"
+                  className="text-xs text-muted hover:text-red-400 transition-colors duration-150"
                 >
                   Disconnect
                 </button>
@@ -74,11 +75,11 @@ export default function SetupPanel({
             </div>
           ) : (
             <>
-              <div className="flex gap-1 p-1 bg-background rounded-lg mb-3">
-                <button className={tabCls("csv")} onClick={() => setTab("csv")}>
+              <div className="flex gap-1 p-1 bg-background border border-border rounded-lg mb-3">
+                <button type="button" className={tabCls("csv")} onClick={() => setTab("csv")}>
                   Upload CSV
                 </button>
-                <button className={tabCls("database")} onClick={() => setTab("database")}>
+                <button type="button" className={tabCls("database")} onClick={() => setTab("database")}>
                   Connect DB
                 </button>
               </div>
