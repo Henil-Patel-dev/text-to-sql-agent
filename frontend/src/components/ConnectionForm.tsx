@@ -72,8 +72,9 @@ export default function ConnectionForm({ apiKey, onConnected }: Props) {
   return (
     <form onSubmit={handleSubmit} className="space-y-3">
       <div>
-        <label className="block text-xs text-muted mb-1">Type</label>
+        <label htmlFor="conn-type" className="block text-xs text-muted mb-1">Type</label>
         <select
+          id="conn-type"
           value={connType}
           onChange={(e) => {
             const t = e.target.value as "postgres" | "mysql";
@@ -88,41 +89,41 @@ export default function ConnectionForm({ apiKey, onConnected }: Props) {
       </div>
 
       <div>
-        <label className="block text-xs text-muted mb-1">Name (optional)</label>
-        <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="My Database" />
+        <label htmlFor="conn-name" className="block text-xs text-muted mb-1">Name (optional)</label>
+        <input id="conn-name" className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="Analytics DB" />
       </div>
 
       <div className="grid grid-cols-3 gap-2">
         <div className="col-span-2">
-          <label className="block text-xs text-muted mb-1">Host</label>
-          <input className={inputCls} value={host} onChange={(e) => setHost(e.target.value)} placeholder="localhost" required />
+          <label htmlFor="conn-host" className="block text-xs text-muted mb-1">Host</label>
+          <input id="conn-host" className={inputCls} value={host} onChange={(e) => setHost(e.target.value)} placeholder="localhost" required />
         </div>
         <div>
-          <label className="block text-xs text-muted mb-1">Port</label>
-          <input className={inputCls} value={port} onChange={(e) => setPort(e.target.value)} required />
+          <label htmlFor="conn-port" className="block text-xs text-muted mb-1">Port</label>
+          <input id="conn-port" className={inputCls} value={port} onChange={(e) => setPort(e.target.value)} required />
         </div>
       </div>
 
       <div>
-        <label className="block text-xs text-muted mb-1">Database</label>
-        <input className={inputCls} value={database} onChange={(e) => setDatabase(e.target.value)} placeholder="my_database" required />
+        <label htmlFor="conn-db" className="block text-xs text-muted mb-1">Database</label>
+        <input id="conn-db" className={inputCls} value={database} onChange={(e) => setDatabase(e.target.value)} placeholder="analytics" required />
       </div>
 
       <div className="grid grid-cols-2 gap-2">
         <div>
-          <label className="block text-xs text-muted mb-1">User</label>
-          <input className={inputCls} value={user} onChange={(e) => setUser(e.target.value)} placeholder="readonly" required />
+          <label htmlFor="conn-user" className="block text-xs text-muted mb-1">User</label>
+          <input id="conn-user" className={inputCls} value={user} onChange={(e) => setUser(e.target.value)} placeholder="readonly" required />
         </div>
         <div>
-          <label className="block text-xs text-muted mb-1">Password</label>
-          <input className={inputCls} type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          <label htmlFor="conn-pass" className="block text-xs text-muted mb-1">Password</label>
+          <input id="conn-pass" className={inputCls} type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
         </div>
       </div>
 
       {connType === "postgres" && (
         <div>
-          <label className="block text-xs text-muted mb-1">Schema</label>
-          <input className={inputCls} value={schema} onChange={(e) => setSchema(e.target.value)} placeholder="public" />
+          <label htmlFor="conn-schema" className="block text-xs text-muted mb-1">Schema</label>
+          <input id="conn-schema" className={inputCls} value={schema} onChange={(e) => setSchema(e.target.value)} placeholder="public" />
         </div>
       )}
 

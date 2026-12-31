@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { ChatMode } from "@/lib/types";
 
 interface Props {
@@ -14,6 +14,17 @@ export default function ChatInput({ onSend, disabled, streaming, onStop }: Props
   const [text, setText] = useState("");
   const [mode, setMode] = useState<ChatMode>("generate");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        textareaRef.current?.focus();
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const handleSubmit = () => {
     const trimmed = text.trim();
@@ -46,8 +57,12 @@ export default function ChatInput({ onSend, disabled, streaming, onStop }: Props
             Optimize
           </button>
         </div>
-        <label htmlFor="sql-prompt-input" className="font-mono text-[11px] text-muted">
-          Enter to run · Shift+Enter newline
+        <label htmlFor="sql-prompt-input" className="flex items-center gap-1.5 font-mono text-[11px] text-muted">
+          <kbd className="rounded border border-border bg-[#0a0a0a] px-1.5 py-0.5 text-[10px]">⌘K</kbd>
+          <span>focus</span>
+          <span aria-hidden="true">·</span>
+          <kbd className="rounded border border-border bg-[#0a0a0a] px-1.5 py-0.5 text-[10px]">Enter</kbd>
+          <span>run</span>
         </label>
       </div>
 
