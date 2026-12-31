@@ -103,10 +103,22 @@ def test_gemini_adapter_routes_aq_keys_and_converts_tool_history():
     contents = _to_gemini_contents(
         [
             {"role": "user", "content": "top spend"},
-            {"role": "assistant", "content": [{"type": "tool_use", "id": "c1", "name": "execute_query", "input": {"query": "SELECT 1"}}]},
+            {
+                "role": "assistant",
+                "content": [
+                    {
+                        "type": "tool_use",
+                        "id": "c1",
+                        "name": "execute_query",
+                        "input": {"query": "SELECT 1"},
+                        "thought_signature": "sig_123",
+                    }
+                ],
+            },
             {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "c1", "content": "[1]"}]},
         ]
     )
     assert contents[1]["role"] == "model"
     assert contents[1]["parts"][0]["functionCall"]["name"] == "execute_query"
+    assert contents[1]["parts"][0]["thoughtSignature"] == "sig_123"
     assert contents[2]["parts"][0]["functionResponse"]["name"] == "execute_query"

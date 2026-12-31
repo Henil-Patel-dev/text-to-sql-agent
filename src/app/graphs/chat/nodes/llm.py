@@ -64,7 +64,10 @@ def _to_gemini_contents(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 name = block.get("name", "")
                 if tid and name:
                     tool_names[tid] = name
-                parts.append({"functionCall": {"name": name, "args": block.get("input") or {}}})
+                fc_part: dict[str, Any] = {"functionCall": {"name": name, "args": block.get("input") or {}}}
+                if block.get("thought_signature"):
+                    fc_part["thoughtSignature"] = block["thought_signature"]
+                parts.append(fc_part)
             elif btype == "tool_result":
                 name = tool_names.get(block.get("tool_use_id", ""), "execute_query")
                 parts.append(
@@ -189,18 +192,19 @@ class LLM(Node[ChatGraphState]):
             elif "functionCall" in part:
                 fc = part["functionCall"]
                 args = fc.get("args") or {}
-                call_id = f"call_{uuid.uuid4().hex[:12]}"
+                call_id = fc.get("id") or f"call_{uuid.uuid4().hex[:12]}"
                 writer({"block-start": "tool-input"})
                 writer({"tool-input": json.dumps(args)})
                 writer({"block-end": "tool-input"})
-                content.append(
-                    {
-                        "type": "tool_use",
-                        "id": call_id,
-                        "name": fc["name"],
-                        "input": args,
-                    }
-                )
+                tool_block: dict[str, Any] = {
+                    "type": "tool_use",
+                    "id": call_id,
+                    "name": fc["name"],
+                    "input": args,
+                }
+                if part.get("thoughtSignature"):
+                    tool_block["thought_signature"] = part["thoughtSignature"]
+                content.append(tool_block)
                 stop_reason = "tool_use"
 
         return ChatGraphState(
