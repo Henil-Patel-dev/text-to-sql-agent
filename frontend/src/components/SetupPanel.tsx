@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { DataSource } from "@/lib/types";
+import { useEffect, useState } from "react";
+import { DataSource, SchemaTable } from "@/lib/types";
+import { fetchSampleDataset } from "@/lib/api";
 import ApiKeyInput from "./ApiKeyInput";
 import CsvUpload from "./CsvUpload";
 import ConnectionForm from "./ConnectionForm";
@@ -15,6 +16,18 @@ interface Props {
 
 type Tab = "csv" | "database";
 
+function parseSchemaXml(xml: string): SchemaTable[] {
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(xml, "text/xml");
+  return Array.from(doc.querySelectorAll("table")).map((tbl) => ({
+    name: tbl.getAttribute("name") || "",
+    columns: Array.from(tbl.querySelectorAll("column")).map((col) => ({
+      name: col.getAttribute("name") || "",
+      data_type: col.getAttribute("data_type") || "",
+    })),
+  }));
+}
+
 export default function SetupPanel({
   apiKey,
   onApiKeyChange,
@@ -22,11 +35,39 @@ export default function SetupPanel({
 }: Props) {
   const [tab, setTab] = useState<Tab>("csv");
   const [dataSource, setDataSource] = useState<DataSource | null>(null);
+  const [loadingSample, setLoadingSample] = useState(false);
 
   const handleDataSource = (ds: DataSource) => {
     setDataSource(ds);
     onDataSourceReady(ds);
   };
+
+  const loadSample = async () => {
+    if (!apiKey) return;
+    setLoadingSample(true);
+    try {
+      const res = await fetchSampleDataset(apiKey);
+      const tables = parseSchemaXml(res.tables_schema_xml);
+      if (tables.length > 0) {
+        handleDataSource({
+          type: "csv",
+          tablesSchemaXml: res.tables_schema_xml,
+          tables,
+        });
+      }
+    } catch {
+      // ignore if backend unreachable
+    } finally {
+      setLoadingSample(false);
+    }
+  };
+
+  useEffect(() => {
+    if (apiKey && !dataSource) {
+      void loadSample();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [apiKey]);
 
   const handleReset = () => {
     setDataSource(null);
@@ -61,7 +102,7 @@ export default function SetupPanel({
             <div>
               <div className="flex items-center justify-between mb-3">
                 <span className="text-sm text-zinc-300">
-                  {dataSource.type === "csv" ? "CSV uploaded" : "Database connected"}
+                  {dataSource.type === "csv" ? "DuckDB dataset active" : "Database connected"}
                 </span>
                 <button
                   type="button"
@@ -75,6 +116,15 @@ export default function SetupPanel({
             </div>
           ) : (
             <>
+              <button
+                type="button"
+                onClick={() => void loadSample()}
+                disabled={loadingSample}
+                className="w-full mb-3 px-3 py-2 rounded-lg border border-accent/40 bg-accent/10 text-xs font-medium text-accent hover:bg-accent/20 transition-colors disabled:opacity-50"
+              >
+                {loadingSample ? "Loading sample schema..." : "Load Sample Logistics Dataset"}
+              </button>
+
               <div className="flex gap-1 p-1 bg-background border border-border rounded-lg mb-3">
                 <button type="button" className={tabCls("csv")} onClick={() => setTab("csv")}>
                   Upload CSV

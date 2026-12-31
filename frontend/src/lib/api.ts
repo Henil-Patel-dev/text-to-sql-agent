@@ -24,6 +24,18 @@ export async function uploadCsv(
   return res.json();
 }
 
+export async function fetchSampleDataset(
+  apiKey: string
+): Promise<{ tables_schema_xml: string }> {
+  const res = await fetch(`${API_BASE}/data/sample`, {
+    headers: { "X-API-Key": apiKey },
+  });
+  if (!res.ok) {
+    throw new Error(`Failed to load sample dataset (${res.status})`);
+  }
+  return res.json();
+}
+
 export async function createConnection(
   apiKey: string,
   payload: {

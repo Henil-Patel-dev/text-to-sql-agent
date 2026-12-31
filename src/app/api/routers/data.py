@@ -132,6 +132,21 @@ async def upload_dataset(
     )
 
 
+@router.get("/sample")
+async def get_sample_dataset(
+    api_key_id: Annotated[str, Depends(get_api_key_id)],
+    duck_db_conn: Annotated[duckdb.DuckDBPyConnection, Depends(get_duckdb_connection)],
+) -> Any:
+    """Return schema XML for the preloaded DuckDB sample tables."""
+    schemas = []
+    for (tbl_name,) in duck_db_conn.execute(
+        "SELECT table_name FROM duckdb_tables() WHERE table_name IN ('customers', 'orders', 'shipments') ORDER BY table_name"
+    ).fetchall():
+        cols = duck_db_conn.execute(f'PRAGMA table_info("{tbl_name}")').fetchall()
+        schemas.append({"table_name": tbl_name, "schema": [{c[1]: c[2]} for c in cols]})
+    return jsonable_encoder({"tables_schema_xml": schemas_to_xml_str({"schemas": schemas})})
+
+
 @router.get("/tables")
 async def list_tables(
     api_key_id: Annotated[

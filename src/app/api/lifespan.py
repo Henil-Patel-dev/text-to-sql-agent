@@ -84,6 +84,34 @@ async def lifespan(
     logger.info("Database pool ready")
 
     duck_db_conn = duckdb.connect(database=":memory:")
+    duck_db_conn.execute(
+        """
+        CREATE TABLE customers (id INT, name VARCHAR, segment VARCHAR, region VARCHAR);
+        INSERT INTO customers VALUES
+            (1, 'Northwind Logistics', 'enterprise', 'NA'),
+            (2, 'Vanguard Retail', 'pro', 'EU'),
+            (3, 'Beacon Health', 'enterprise', 'NA'),
+            (4, 'Harbor Freight Co', 'pro', 'APAC'),
+            (5, 'Summit Bio', 'free', 'EU');
+        CREATE TABLE orders (id INT, customer_id INT, amount DOUBLE, status VARCHAR, order_date DATE);
+        INSERT INTO orders VALUES
+            (101, 1, 2400.0, 'paid', DATE '2026-10-03'),
+            (102, 1, 1850.0, 'paid', DATE '2026-11-12'),
+            (103, 2, 920.0, 'paid', DATE '2026-11-19'),
+            (104, 3, 3100.0, 'paid', DATE '2026-12-01'),
+            (105, 4, 640.0, 'paid', DATE '2026-12-04'),
+            (106, 5, 190.0, 'refunded', DATE '2026-12-05'),
+            (107, 2, 1150.0, 'paid', DATE '2026-12-18');
+        CREATE TABLE shipments (id INT, order_id INT, carrier VARCHAR, transit_days INT, on_time BOOLEAN);
+        INSERT INTO shipments VALUES
+            (1, 101, 'FedEx', 2, true),
+            (2, 102, 'UPS', 3, true),
+            (3, 103, 'DHL', 5, false),
+            (4, 104, 'FedEx', 2, true),
+            (5, 105, 'DHL', 4, true),
+            (6, 107, 'UPS', 6, false);
+        """
+    )
     anthropic_client = AsyncAnthropic()
     logger.info("Services initialized")
 

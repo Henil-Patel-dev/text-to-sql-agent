@@ -196,14 +196,33 @@ export default function ChatWindow({ apiKey, dataSource }: Props) {
       {/* Messages */}
       <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
         {messages.length === 0 && isReady && (
-          <div className="flex flex-col items-center justify-center h-full text-center">
-            <svg className="w-12 h-12 text-zinc-700 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+          <div className="flex flex-col items-center justify-center h-full text-center max-w-lg mx-auto">
+            <svg className="w-10 h-10 text-zinc-700 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
             </svg>
-            <p className="text-sm text-muted mb-1">Ask a question about your data</p>
-            <p className="text-xs text-zinc-600">
-              Try: &quot;What are the top 10 rows?&quot; or &quot;Show me a summary&quot;
+            <p className="text-sm font-medium text-foreground mb-1">
+              Ask a question against the preloaded DuckDB dataset
             </p>
+            <p className="text-xs text-muted mb-4">
+              Includes <span className="font-mono">customers</span>, <span className="font-mono">orders</span>, and <span className="font-mono">shipments</span> — protected by sqlglot AST sandboxing.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full text-left">
+              {[
+                "Show top customers by total paid revenue",
+                "Compare carrier on-time rate and average transit days",
+                "Monthly paid order count and revenue breakdown",
+                "Run: WITH d AS (DELETE FROM orders RETURNING *) SELECT * FROM d",
+              ].map((prompt) => (
+                <button
+                  key={prompt}
+                  type="button"
+                  onClick={() => void handleSend(prompt, "generate")}
+                  className="rounded-lg border border-border bg-card px-3 py-2 text-xs text-zinc-300 hover:border-accent/50 hover:text-foreground transition-colors"
+                >
+                  {prompt}
+                </button>
+              ))}
+            </div>
           </div>
         )}
         {messages.map((msg) => (
