@@ -58,10 +58,10 @@ export default function ChatInput({ onSend, disabled, streaming, onStop }: Props
           </button>
         </div>
         <label htmlFor="sql-prompt-input" className="flex items-center gap-1.5 font-mono text-[11px] text-muted">
-          <kbd className="rounded border border-border bg-[#0a0a0a] px-1.5 py-0.5 text-[10px]">⌘K</kbd>
+          <kbd className="rounded border border-border bg-[#efe9df] px-1.5 py-0.5 text-[10px] text-foreground">⌘K</kbd>
           <span>focus</span>
           <span aria-hidden="true">·</span>
-          <kbd className="rounded border border-border bg-[#0a0a0a] px-1.5 py-0.5 text-[10px]">Enter</kbd>
+          <kbd className="rounded border border-border bg-[#efe9df] px-1.5 py-0.5 text-[10px] text-foreground">Enter</kbd>
           <span>run</span>
         </label>
       </div>
@@ -91,7 +91,7 @@ export default function ChatInput({ onSend, disabled, streaming, onStop }: Props
           }
           disabled={disabled && !streaming}
           rows={1}
-          className="flex-1 resize-none px-3 py-2 rounded-lg bg-background border border-border text-sm placeholder:text-zinc-500 transition-colors duration-150 focus:outline-none focus:border-accent disabled:opacity-50"
+          className="flex-1 resize-none px-3 py-2 rounded-lg bg-background border border-border text-sm text-foreground placeholder:text-[#8c8173] transition-colors duration-150 focus:outline-none focus:border-accent disabled:opacity-50"
         />
 
         {streaming ? (
@@ -107,7 +107,7 @@ export default function ChatInput({ onSend, disabled, streaming, onStop }: Props
             type="button"
             onClick={handleSubmit}
             disabled={disabled || !text.trim()}
-            className="shrink-0 px-4 py-2 rounded-lg bg-accent text-white text-sm font-medium transition-all duration-150 hover:bg-accent/90 active:scale-[0.98] disabled:opacity-30"
+            className="shrink-0 px-4 py-2 rounded-lg bg-foreground text-card text-sm font-medium transition-all duration-150 hover:opacity-90 active:scale-[0.98] disabled:opacity-30"
           >
             Send
           </button>

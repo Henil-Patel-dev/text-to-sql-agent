@@ -42,7 +42,7 @@ export default function SchemaViewer({ tables }: Props) {
               type="button"
               onClick={() => toggle(table.name)}
               aria-expanded={isOpen}
-              className="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-sm text-left hover:bg-white/[0.03] transition-colors duration-150"
+              className="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-sm text-left hover:bg-[#efe9df]/70 transition-colors duration-150"
             >
               <svg
                 className={`w-3 h-3 text-muted shrink-0 transition-transform duration-150 ${
@@ -58,7 +58,7 @@ export default function SchemaViewer({ tables }: Props) {
                   clipRule="evenodd"
                 />
               </svg>
-              <span className="font-mono text-xs text-zinc-200 truncate">{table.name}</span>
+              <span className="font-mono text-xs text-foreground truncate">{table.name}</span>
               <span className="ml-auto font-mono text-[11px] tabular-nums text-muted">
                 {table.columns.length}
               </span>
@@ -70,7 +70,7 @@ export default function SchemaViewer({ tables }: Props) {
                     key={col.name}
                     className="flex items-center justify-between px-2 py-0.5 text-xs"
                   >
-                    <span className="font-mono text-zinc-300 truncate">{col.name}</span>
+                    <span className="font-mono text-foreground truncate">{col.name}</span>
                     <span className="font-mono text-[11px] text-muted shrink-0 ml-2">
                       {col.data_type}
                     </span>

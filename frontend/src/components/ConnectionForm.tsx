@@ -67,7 +67,7 @@ export default function ConnectionForm({ apiKey, onConnected }: Props) {
   };
 
   const inputCls =
-    "w-full px-3 py-2 rounded-lg bg-background border border-border text-sm placeholder:text-zinc-600 focus:outline-none focus:border-accent";
+    "w-full px-3 py-2 rounded-lg bg-background border border-border text-sm text-foreground placeholder:text-[#8c8173] focus:outline-none focus:border-accent";
 
   return (
     <form onSubmit={handleSubmit} className="space-y-3">

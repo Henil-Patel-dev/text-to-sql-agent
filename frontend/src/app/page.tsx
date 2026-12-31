@@ -58,10 +58,10 @@ export default function Home() {
         } fixed md:static inset-y-0 left-0 z-40 w-80 border-r border-border bg-card flex flex-col transition-transform md:translate-x-0`}
       >
         <div className="p-4 border-b border-border">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-accent">
-            AST-Sandboxed BI
+          <p className="font-mono text-[11px] text-accent">
+            AST-sandboxed BI
           </p>
-          <h1 className="text-base font-semibold tracking-tight mt-0.5">
+          <h1 className="font-display text-xl font-normal tracking-tight text-foreground mt-0.5">
             Text-to-SQL Analytics
           </h1>
           <p className="text-xs text-muted mt-0.5">

@@ -20,19 +20,19 @@ function SqlBlock({ sql, rejected }: { sql: string; rejected: boolean }) {
   }
 
   return (
-    <div className="rounded-lg border border-border overflow-hidden bg-[#0a0a0a]">
-      <div className="flex items-center bg-[#141414] border-b border-border">
+    <div className="rounded-lg border border-border overflow-hidden bg-card">
+      <div className="flex items-center bg-[#efe9df]/70 border-b border-border">
         <button
           type="button"
           onClick={() => setOpen(!open)}
           aria-expanded={open}
-          className="flex-1 flex items-center gap-2 px-3 py-2 text-xs text-zinc-300 hover:text-foreground transition-colors duration-150"
+          className="flex-1 flex items-center gap-2 px-3 py-2 text-xs text-foreground transition-colors duration-150"
         >
           <span
             className={`inline-flex items-center rounded px-1.5 py-0.5 font-mono text-[10px] font-medium ${
               rejected
-                ? "bg-red-500/15 text-red-400 border border-red-500/30"
-                : "bg-emerald-500/10 text-emerald-400 border border-emerald-500/25"
+                ? "bg-red-100 text-red-800 border border-red-700/25"
+                : "bg-emerald-100 text-emerald-900 border border-emerald-700/25"
             }`}
           >
             {rejected ? "AST blocked" : "AST verified"}
@@ -57,7 +57,7 @@ function SqlBlock({ sql, rejected }: { sql: string; rejected: boolean }) {
         </button>
       </div>
       {open && (
-        <pre className="p-3 text-xs font-mono overflow-x-auto bg-[#0a0a0a] text-zinc-200 leading-relaxed">
+        <pre className="p-3 text-xs font-mono overflow-x-auto bg-[#1f1b16] text-[#f7f4ee] leading-relaxed">
           {sql}
         </pre>
       )}
@@ -92,8 +92,8 @@ function ResultsTable({ results }: { results: Record<string, unknown>[] }) {
   }
 
   return (
-    <div className="rounded-lg border border-border overflow-hidden bg-[#0a0a0a]">
-      <div className="flex items-center justify-between px-3 py-1.5 bg-[#141414] border-b border-border">
+    <div className="rounded-lg border border-border overflow-hidden bg-card">
+      <div className="flex items-center justify-between px-3 py-1.5 bg-[#efe9df]/70 border-b border-border">
         <span className="font-mono text-[11px] tabular-nums text-muted">
           {results.length} {results.length === 1 ? "row" : "rows"}
         </span>
@@ -107,7 +107,7 @@ function ResultsTable({ results }: { results: Record<string, unknown>[] }) {
       </div>
       <div className="max-h-80 overflow-auto">
         <table className="w-full text-xs">
-          <thead className="sticky top-0 z-10 bg-[#141414]">
+          <thead className="sticky top-0 z-10 bg-[#efe9df]">
             <tr>
               {cols.map((c) => (
                 <th
@@ -123,11 +123,11 @@ function ResultsTable({ results }: { results: Record<string, unknown>[] }) {
           </thead>
           <tbody>
             {results.slice(0, 20).map((row, i) => (
-              <tr key={i} className="border-t border-border transition-colors duration-150 hover:bg-white/[0.03]">
+              <tr key={i} className="border-t border-border transition-colors duration-150 hover:bg-[#efe9df]/40">
                 {cols.map((c) => (
                   <td
                     key={c}
-                    className={`px-3 py-1.5 whitespace-nowrap text-zinc-200 ${
+                    className={`px-3 py-1.5 whitespace-nowrap text-foreground ${
                       numericCols.has(c) ? "text-right font-mono tabular-nums" : "text-left"
                     }`}
                   >
@@ -140,7 +140,7 @@ function ResultsTable({ results }: { results: Record<string, unknown>[] }) {
         </table>
       </div>
       {results.length > 20 && (
-        <p className="px-3 py-1.5 font-mono text-[11px] tabular-nums text-muted border-t border-border bg-[#141414]">
+        <p className="px-3 py-1.5 font-mono text-[11px] tabular-nums text-muted border-t border-border bg-[#efe9df]/50">
           Showing 20 of {results.length} rows
         </p>
       )}
@@ -151,8 +151,8 @@ function ResultsTable({ results }: { results: Record<string, unknown>[] }) {
 export default function MessageBubble({ message }: Props) {
   if (message.role === "user") {
     return (
-      <div className="rounded-lg border border-border bg-[#141414] px-4 py-3">
-        <p className="font-mono text-[11px] text-muted mb-1">Query prompt</p>
+      <div className="rounded-lg border border-border bg-[#efe9df]/60 px-4 py-3">
+        <p className="font-mono text-[11px] text-[#9a3412] mb-1">Query prompt</p>
         <p className="text-sm text-foreground leading-relaxed">{message.content}</p>
       </div>
     );
@@ -161,13 +161,13 @@ export default function MessageBubble({ message }: Props) {
   const isRejected = /\b(rejected|blocked|not allowed|read-only)\b/i.test(message.content);
 
   return (
-    <div className="space-y-3 pb-4 border-b border-border/70">
+    <div className="space-y-3 pb-4 border-b border-border">
       {message.sql && <SqlBlock sql={message.sql} rejected={isRejected} />}
       {message.results && message.results.length > 0 && (
         <ResultsTable results={message.results} />
       )}
       {message.content && (
-        <div className="prose prose-invert prose-sm max-w-[68ch] text-sm leading-relaxed text-zinc-200">
+        <div className="prose prose-sm max-w-[68ch] text-sm leading-relaxed text-foreground">
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
             components={{
@@ -179,12 +179,12 @@ export default function MessageBubble({ message }: Props) {
                 </div>
               ),
               th: ({ children, ...props }) => (
-                <th className="px-3 py-2 text-left font-medium text-muted bg-[#141414] whitespace-nowrap" {...props}>
+                <th className="px-3 py-2 text-left font-medium text-muted bg-[#efe9df] whitespace-nowrap" {...props}>
                   {children}
                 </th>
               ),
               td: ({ children, ...props }) => (
-                <td className="px-3 py-1.5 border-t border-border whitespace-nowrap text-zinc-200" {...props}>
+                <td className="px-3 py-1.5 border-t border-border whitespace-nowrap text-foreground" {...props}>
                   {children}
                 </td>
               ),
@@ -192,13 +192,13 @@ export default function MessageBubble({ message }: Props) {
                 const isBlock = className?.includes("language-");
                 if (isBlock) {
                   return (
-                    <pre className="p-3 rounded-lg bg-[#0a0a0a] border border-border text-xs font-mono overflow-x-auto my-2">
+                    <pre className="p-3 rounded-lg bg-[#1f1b16] text-[#f7f4ee] border border-border text-xs font-mono overflow-x-auto my-2">
                       <code className={className} {...props}>{children}</code>
                     </pre>
                   );
                 }
                 return (
-                  <code className="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-200 font-mono text-xs" {...props}>
+                  <code className="px-1.5 py-0.5 rounded bg-[#efe9df] text-foreground font-mono text-xs" {...props}>
                     {children}
                   </code>
                 );

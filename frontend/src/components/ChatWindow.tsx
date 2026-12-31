@@ -173,7 +173,7 @@ export default function ChatWindow({ apiKey, dataSource }: Props) {
       <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-card">
         <div className="flex items-center gap-2">
           <div
-            className={`w-2 h-2 rounded-full ${isReady ? "bg-emerald-400" : "bg-zinc-600"}`}
+            className={`w-2 h-2 rounded-full ${isReady ? "bg-emerald-700" : "bg-[#8c8173]"}`}
           />
           <span className="text-sm text-muted">
             {!apiKey
@@ -197,14 +197,11 @@ export default function ChatWindow({ apiKey, dataSource }: Props) {
       <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
         {messages.length === 0 && isReady && (
           <div className="flex flex-col items-center justify-center h-full text-center max-w-lg mx-auto">
-            <svg className="w-10 h-10 text-zinc-700 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-            </svg>
-            <p className="text-sm font-medium text-foreground mb-1">
-              Ask a question against the preloaded DuckDB dataset
+            <p className="font-display text-xl text-foreground mb-1">
+              Ask a question against the DuckDB dataset
             </p>
             <p className="text-xs text-muted mb-4">
-              Includes <span className="font-mono">customers</span>, <span className="font-mono">orders</span>, and <span className="font-mono">shipments</span> — protected by sqlglot AST sandboxing.
+              Includes <span className="font-mono text-foreground">customers</span>, <span className="font-mono text-foreground">orders</span>, and <span className="font-mono text-foreground">shipments</span> — protected by sqlglot AST sandboxing.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full text-left">
               {[
@@ -217,7 +214,7 @@ export default function ChatWindow({ apiKey, dataSource }: Props) {
                   key={prompt}
                   type="button"
                   onClick={() => void handleSend(prompt, "generate")}
-                  className="rounded-lg border border-border bg-card px-3 py-2 text-xs text-zinc-300 hover:border-accent/50 hover:text-foreground transition-colors"
+                  className="rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground hover:border-accent/50 hover:bg-[#efe9df]/60 transition-colors"
                 >
                   {prompt}
                 </button>
@@ -229,10 +226,10 @@ export default function ChatWindow({ apiKey, dataSource }: Props) {
           <MessageBubble key={msg.id} message={msg} />
         ))}
         {streaming && (
-          <div className="max-w-md space-y-2 rounded-lg border border-border bg-card/70 p-3" aria-busy="true">
-            <div className="h-3 w-32 animate-pulse rounded bg-zinc-800" />
-            <div className="h-3 w-full animate-pulse rounded bg-zinc-800/80" />
-            <div className="h-3 w-4/5 animate-pulse rounded bg-zinc-800/60" />
+          <div className="max-w-md space-y-2 rounded-lg border border-border bg-card p-3" aria-busy="true">
+            <div className="h-3 w-32 animate-pulse rounded bg-[#efe9df]" />
+            <div className="h-3 w-full animate-pulse rounded bg-[#efe9df]" />
+            <div className="h-3 w-4/5 animate-pulse rounded bg-[#efe9df]" />
           </div>
         )}
       </div>
@@ -240,13 +237,13 @@ export default function ChatWindow({ apiKey, dataSource }: Props) {
       {error && (
         <div
           role="alert"
-          className="mx-4 mb-2 flex items-center justify-between gap-3 px-3 py-2 rounded-lg bg-red-500/10 border border-red-500/25 text-sm text-red-300"
+          className="mx-4 mb-2 flex items-center justify-between gap-3 px-3 py-2 rounded-lg bg-red-50 border border-red-700/25 text-sm text-red-900"
         >
           <span>{error}</span>
           <button
             type="button"
             onClick={() => setError("")}
-            className="text-xs text-red-200 hover:underline shrink-0"
+            className="text-xs text-red-800 hover:underline shrink-0"
           >
             Dismiss
           </button>

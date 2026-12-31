@@ -78,7 +78,7 @@ export default function SetupPanel({
   const tabCls = (t: Tab) =>
     `flex-1 py-1.5 text-xs font-medium rounded-md transition-colors duration-150 ${
       tab === t
-        ? "bg-[#1c1c1f] text-foreground border border-white/10"
+        ? "bg-card text-foreground border border-border"
         : "text-muted hover:text-foreground"
     }`;
 
@@ -99,8 +99,8 @@ export default function SetupPanel({
           )}
         </div>
         {apiKey && !editingKey ? (
-          <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#0a0a0a] border border-border text-xs text-zinc-300">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shrink-0" aria-hidden="true" />
+          <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#efe9df]/70 border border-border text-xs text-foreground">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-700 shrink-0" aria-hidden="true" />
             <span className="truncate font-mono">{apiKey.slice(0, 10)}••••</span>
             <span className="ml-auto text-[11px] text-muted">Active</span>
           </div>
@@ -133,7 +133,7 @@ export default function SetupPanel({
 
           {dataSource ? (
             <div>
-              <div className="mb-3 rounded-lg border border-border bg-[#0a0a0a] px-3 py-2 text-xs text-zinc-300">
+              <div className="mb-3 rounded-lg border border-border bg-[#efe9df]/70 px-3 py-2 text-xs text-foreground">
                 {dataSource.type === "csv" ? "DuckDB in-memory dataset" : "External database connected"}
               </div>
               <SchemaViewer tables={dataSource.tables} />
@@ -144,12 +144,12 @@ export default function SetupPanel({
                 type="button"
                 onClick={() => void loadSample()}
                 disabled={loadingSample}
-                className="w-full mb-3 px-3 py-2 rounded-lg border border-accent/40 bg-accent/10 text-xs font-medium text-accent hover:bg-accent/20 transition-colors duration-150 disabled:opacity-50"
+                className="w-full mb-3 px-3 py-2 rounded-lg border border-accent/35 bg-accent/10 text-xs font-medium text-[#9a3412] hover:bg-accent/15 transition-colors duration-150 disabled:opacity-50"
               >
                 {loadingSample ? "Loading sample schema..." : "Load sample logistics dataset"}
               </button>
 
-              <div className="flex gap-1 p-1 bg-[#0a0a0a] border border-border rounded-lg mb-3">
+              <div className="flex gap-1 p-1 bg-[#efe9df]/70 border border-border rounded-lg mb-3">
                 <button type="button" className={tabCls("csv")} onClick={() => setTab("csv")}>
                   Upload CSV
                 </button>

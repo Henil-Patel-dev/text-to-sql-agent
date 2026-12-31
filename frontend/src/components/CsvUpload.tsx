@@ -57,7 +57,8 @@ export default function CsvUpload({ apiKey, onUploaded }: Props) {
 
   return (
     <div>
-      <div
+      <button
+        type="button"
         onDragOver={(e) => {
           e.preventDefault();
           setDragging(true);
@@ -68,10 +69,10 @@ export default function CsvUpload({ apiKey, onUploaded }: Props) {
           setDragging(false);
           handleFiles(e.dataTransfer.files);
         }}
-        className={`border-2 border-dashed rounded-xl p-6 text-center transition-colors cursor-pointer ${
+        className={`w-full border border-dashed rounded-lg p-5 text-center transition-colors cursor-pointer ${
           dragging
             ? "border-accent bg-accent/5"
-            : "border-border hover:border-zinc-500"
+            : "border-border bg-background/60 hover:border-foreground/30"
         }`}
         onClick={() => {
           const input = document.createElement("input");
@@ -85,26 +86,17 @@ export default function CsvUpload({ apiKey, onUploaded }: Props) {
         }}
       >
         {uploading ? (
-          <div className="flex items-center justify-center gap-2 text-muted">
-            <svg className="w-5 h-5 animate-spin" viewBox="0 0 24 24" fill="none">
-              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-            </svg>
+          <div className="flex items-center justify-center gap-2 text-muted text-sm">
             Uploading...
           </div>
         ) : (
-          <>
-            <svg className="w-8 h-8 mx-auto mb-2 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-            </svg>
-            <p className="text-sm text-muted">
-              Drop CSV files here or <span className="text-accent">browse</span>
-            </p>
-          </>
+          <p className="text-xs text-muted">
+            Drop CSV files here or <span className="text-accent font-medium">browse</span>
+          </p>
         )}
-      </div>
+      </button>
       {error && (
-        <p className="mt-2 text-xs text-red-400">{error}</p>
+        <p className="mt-2 text-xs text-red-700" role="alert">{error}</p>
       )}
     </div>
   );

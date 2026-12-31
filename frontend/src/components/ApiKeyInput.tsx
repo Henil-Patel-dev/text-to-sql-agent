@@ -14,10 +14,11 @@ export default function ApiKeyInput({ apiKey, onChange }: Props) {
   if (!editing && apiKey) {
     return (
       <div className="flex items-center gap-2">
-        <div className="flex-1 min-w-0 px-3 py-2 rounded-lg bg-background border border-border text-sm font-mono truncate text-muted">
+        <div className="flex-1 min-w-0 px-3 py-2 rounded-lg bg-[#efe9df]/70 border border-border text-sm font-mono truncate text-muted">
           {apiKey.slice(0, 12)}{"•".repeat(8)}
         </div>
         <button
+          type="button"
           onClick={() => {
             setDraft(apiKey);
             setEditing(true);
@@ -43,14 +44,15 @@ export default function ApiKeyInput({ apiKey, onChange }: Props) {
     >
       <input
         type="password"
+        aria-label="API key"
         value={draft}
         onChange={(e) => setDraft(e.target.value)}
         placeholder="sk-..."
-        className="flex-1 min-w-0 px-3 py-2 rounded-lg bg-background border border-border text-sm font-mono placeholder:text-zinc-600 focus:outline-none focus:border-accent"
+        className="flex-1 min-w-0 px-3 py-2 rounded-lg bg-background border border-border text-sm font-mono text-foreground placeholder:text-[#8c8173] focus:outline-none focus:border-accent"
       />
       <button
         type="submit"
-        className="shrink-0 px-3 py-2 rounded-lg bg-accent text-white text-sm font-medium hover:bg-accent/90 transition-colors"
+        className="shrink-0 px-3 py-2 rounded-lg bg-foreground text-card text-sm font-medium hover:opacity-90 transition-opacity"
       >
         Save
       </button>

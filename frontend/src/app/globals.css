@@ -1,13 +1,13 @@
 @import "tailwindcss";
 
 :root {
-  --background: #09090b;
-  --foreground: #f4f4f5;
-  --card: #111113;
-  --elevated: #18181b;
-  --border: rgba(255, 255, 255, 0.09);
-  --muted: #a1a1aa;
-  --accent: #0ea5e9;
+  --background: #f7f4ee;
+  --foreground: #1f1b16;
+  --card: #fdfbf7;
+  --elevated: #efe9df;
+  --border: rgba(31, 27, 22, 0.11);
+  --muted: #5e554a;
+  --accent: #c2410c;
 }
 
 @theme inline {
@@ -17,18 +17,26 @@
   --color-border: var(--border);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans), system-ui, sans-serif;
+  font-family: var(--font-sans), "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+.font-display {
+  font-family: var(--font-display), "Newsreader", Georgia, serif;
+}
+
+code, pre, .font-mono {
+  font-family: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
 }
 
 ::selection {
-  background-color: rgba(14, 165, 233, 0.25);
+  background-color: rgba(194, 65, 12, 0.16);
   color: var(--foreground);
 }
 
@@ -46,18 +54,5 @@ body {
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: #3f3f46 transparent;
-}
-
-*::-webkit-scrollbar {
-  width: 6px;
-}
-
-*::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-*::-webkit-scrollbar-thumb {
-  background-color: #3f3f46;
-  border-radius: 3px;
+  scrollbar-color: rgba(31, 27, 22, 0.2) transparent;
 }
